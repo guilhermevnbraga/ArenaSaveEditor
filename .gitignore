@@ -1,0 +1,27 @@
+# ===== Build artifacts =====
+[Bb]in/
+[Oo]bj/
+*.dll
+*.exe
+*.pdb
+
+# ===== Visual Studio =====
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ===== Rider / JetBrains =====
+.idea/
+*.sln.iml
+
+# ===== VS Code =====
+.vscode/
+
+# ===== Backups gerados pelo próprio editor em tempo de execução =====
+*.bak
+
+# ===== Notas internas de engenharia reversa / arquitetura (uso interno, não fazem parte do repositório público) =====
+ARCHITECTURE.MD
+TES_ARENA_SAVE_EDITOR.md
