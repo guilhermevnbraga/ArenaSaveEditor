@@ -47,9 +47,9 @@ Or open `ArenaSaveEditor.slnx` in Visual Studio 2022+ and press <kbd>F5</kbd>.
 
 ### Usage
 
-1. Click **Abrir Save (SAVEENGN.NN)** and select your save file.
-2. Select an item from the **Itens no Chão** list to edit it.
-3. Click **Salvar Alterações** to write your changes back. A `.bak` copy of the
+1. Click **Open Save (SAVEENGN.NN)** and select your save file.
+2. Select an item from the **Ground Items** list to edit it.
+3. Click **Save Changes** to write your changes back. A `.bak` copy of the
    original file is created automatically alongside it first.
 
 ## Project structure

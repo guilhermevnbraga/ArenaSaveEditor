@@ -4,8 +4,8 @@ using ArenaSaveEditor.ViewModels;
 namespace ArenaSaveEditor.Views;
 
 /// <summary>
-/// Code-behind reduzido ao mínimo exigido pelo WPF (InitializeComponent).
-/// Toda lógica de apresentação vive em <see cref="MainViewModel"/>.
+/// Code-behind reduced to the minimum required by WPF (InitializeComponent).
+/// All presentation logic lives in <see cref="MainViewModel"/>.
 /// </summary>
 public partial class MainWindow : Window
 {

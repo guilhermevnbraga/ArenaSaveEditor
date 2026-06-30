@@ -8,16 +8,16 @@ using ArenaSaveEditor.Services;
 namespace ArenaSaveEditor.ViewModels;
 
 /// <summary>
-/// ViewModel raiz da Fase 1: carrega um <c>SAVEENGN.NN</c>, expõe o array de itens
-/// no chão (0x2F3F+) como uma coleção observável e regrava o arquivo com as
-/// proteções exigidas pelo ARCHITECTURE.md.
+/// Root ViewModel for Phase 1: loads a <c>SAVEENGN.NN</c>, exposes the ground item
+/// array (0x2F3F+) as an observable collection, and writes the file back with the
+/// protections required by ARCHITECTURE.md.
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly ISaveFileService _saveFileService;
     private readonly IFileDialogService _fileDialogService;
 
-    /// <summary>Itens no chão lidos do save atual. Editar um item aqui marca <see cref="HasPendingChanges"/>.</summary>
+    /// <summary>Ground items read from the current save. Editing an item here marks <see cref="HasPendingChanges"/>.</summary>
     public ObservableCollection<GroundItemRecord> GroundItems { get; } = new();
 
     [ObservableProperty]
@@ -33,15 +33,15 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
     private GroundItemRecord? _selectedItem;
 
-    /// <summary>Usado pela View para mostrar/ocultar o painel de edição (Grid de "Itens no Chão").</summary>
+    /// <summary>Used by the View to show/hide the edit panel (the "Ground Items" grid).</summary>
     public bool HasSelectedItem => SelectedItem is not null;
 
-    /// <summary>Construtor de produção: usa os serviços reais de arquivo e de diálogo.</summary>
+    /// <summary>Production constructor: uses the real file and dialog services.</summary>
     public MainViewModel() : this(new SaveFileService(), new FileDialogService())
     {
     }
 
-    /// <summary>Construtor para testes/DI: permite injetar serviços fake.</summary>
+    /// <summary>Constructor for tests/DI: allows injecting fake services.</summary>
     public MainViewModel(ISaveFileService saveFileService, IFileDialogService fileDialogService)
     {
         _saveFileService = saveFileService;
@@ -49,8 +49,8 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Abre o diálogo nativo de seleção de arquivo e, se o usuário confirmar,
-    /// carrega o save escolhido.
+    /// Opens the native file selection dialog and, if the user confirms, loads the
+    /// chosen save.
     /// </summary>
     [RelayCommand]
     private void OpenFile()
@@ -63,9 +63,9 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Carrega o <c>SAVEENGN.NN</c> indicado e popula <see cref="GroundItems"/> a
-    /// partir de <see cref="SaveFileLayout.GroundItemArrayOffset"/>. O array termina
-    /// no primeiro registro com pos0 != 0x01 (slot vazio), conforme §4.
+    /// Loads the given <c>SAVEENGN.NN</c> and populates <see cref="GroundItems"/>
+    /// starting at <see cref="SaveFileLayout.GroundItemArrayOffset"/>. The array ends
+    /// at the first record with pos0 != 0x01 (empty slot), per §4.
     /// </summary>
     private void LoadFile(string path)
     {
@@ -81,7 +81,7 @@ public sealed partial class MainViewModel : ObservableObject
         while (offset + SaveFileLayout.GroundItemRecordStride <= bytes.Length)
         {
             var recordSpan = bytes.AsSpan(offset, SaveFileLayout.GroundItemRecordStride);
-            if (recordSpan[0] != 0x01) // pos0: flag de ocupado — fim do array
+            if (recordSpan[0] != 0x01) // pos0: occupied flag — end of array
             {
                 break;
             }
@@ -99,10 +99,10 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Regrava o array de itens no chão no <see cref="FilePath"/> atual. Lê o
-    /// arquivo do disco de novo (em vez de reusar o buffer carregado) para que
-    /// somente os 28 bytes de cada registro editado sejam tocados — todo o resto
-    /// do save (bloco volátil, regiões ainda não mapeadas) permanece intacto.
+    /// Writes the ground item array back to the current <see cref="FilePath"/>.
+    /// Re-reads the file from disk (instead of reusing the loaded buffer) so that
+    /// only the 28 bytes of each edited record are touched — the rest of the save
+    /// (volatile block, regions not yet mapped) stays intact.
     /// </summary>
     [RelayCommand(CanExecute = nameof(IsFileLoaded))]
     private void SaveFile()

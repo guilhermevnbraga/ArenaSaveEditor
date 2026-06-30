@@ -4,22 +4,22 @@ using CommunityToolkit.Mvvm.ComponentModel;
 namespace ArenaSaveEditor.Models;
 
 /// <summary>
-/// Mapeia o registro de 28 bytes de um item no chão, conforme
-/// TES_ARENA_SAVE_EDITOR.md §4.1. O array começa em
-/// <see cref="SaveFileLayout.GroundItemArrayOffset"/> dentro do <c>SAVEENGN.NN</c>.
+/// Maps the 28-byte record of a ground item, per TES_ARENA_SAVE_EDITOR.md §4.1.
+/// The array starts at <see cref="SaveFileLayout.GroundItemArrayOffset"/> inside
+/// <c>SAVEENGN.NN</c>.
 /// </summary>
 /// <remarks>
-/// Os bytes ainda não mapeados pela engenharia reversa (pos1, pos5-8, pos10-11,
-/// pos13-14, pos21-23, pos26-27) são preservados em <see cref="_raw"/> e nunca
-/// sobrescritos por <see cref="ToBytes"/> — só os campos com significado conhecido
-/// são alterados, então dados desconhecidos do save original nunca se perdem.
+/// Bytes not yet mapped by reverse engineering (pos1, pos5-8, pos10-11, pos13-14,
+/// pos21-23, pos26-27) are preserved in <see cref="_raw"/> and never overwritten by
+/// <see cref="ToBytes"/> — only fields with known meaning are changed, so unknown
+/// data from the original save is never lost.
 /// </remarks>
 public sealed partial class GroundItemRecord : ObservableObject
 {
-    /// <summary>Tamanho fixo do registro, em bytes (TES_ARENA_SAVE_EDITOR.md §4).</summary>
+    /// <summary>Fixed record size, in bytes (TES_ARENA_SAVE_EDITOR.md §4).</summary>
     public const int RecordSizeBytes = 28;
 
-    // Offsets *dentro* do registro de 28 bytes (não no arquivo) — TES_ARENA_SAVE_EDITOR.md §4.1.
+    // Offsets *within* the 28-byte record (not in the file) — TES_ARENA_SAVE_EDITOR.md §4.1.
     private const int OffsetOccupiedFlag = 0;
     private const int OffsetCategory = 2;
     private const int OffsetTypeGroup = 3;
@@ -32,80 +32,80 @@ public sealed partial class GroundItemRecord : ObservableObject
     private const int OffsetMaterialFlag = 24;
     private const int OffsetMaterialIndex = 25;
 
-    /// <summary>Cópia fiel dos 28 bytes originais — base para preservar campos desconhecidos.</summary>
+    /// <summary>Exact copy of the original 28 bytes — base for preserving unknown fields.</summary>
     private readonly byte[] _raw = new byte[RecordSizeBytes];
 
     /// <summary>
-    /// Offset absoluto deste registro dentro do <c>SAVEENGN.NN</c>. Usado pelo
-    /// serviço de save para escrever de volta exatamente na mesma posição (escrita
-    /// in-place, ARCHITECTURE.md #3).
+    /// Absolute offset of this record within <c>SAVEENGN.NN</c>. Used by the save
+    /// service to write back at the exact same position (in-place write,
+    /// ARCHITECTURE.md #3).
     /// </summary>
     public int FileOffset { get; private init; }
 
-    /// <summary>pos0 — sempre 0x01 nas amostras conhecidas; marca o slot como ocupado.</summary>
+    /// <summary>pos0 — always 0x01 in known samples; marks the slot as occupied.</summary>
     public bool IsOccupied => _raw[OffsetOccupiedFlag] == 0x01;
 
-    /// <summary>pos2 — categoria. 0x06 = arma; 0x46 = armadura (inconsistência documentada, não confiar isoladamente).</summary>
+    /// <summary>pos2 — category. 0x06 = weapon; 0x46 = armor (documented inconsistency, don't rely on it alone).</summary>
     [ObservableProperty]
     private byte _category;
 
-    /// <summary>pos3 — grupo do tipo (Dagger=02, Long Sword/Claymore=04, Helm=03, armadura alt=07).</summary>
+    /// <summary>pos3 — type group (Dagger=02, Long Sword/Claymore=04, Helm=03, alt armor=07).</summary>
     [ObservableProperty]
     private byte _typeGroup;
 
-    /// <summary>pos4 — 0x00 = item específico largado; != 0 = pilha de loot que re-sorteia o conteúdo.</summary>
+    /// <summary>pos4 — 0x00 = specific item dropped; != 0 = loot stack that re-rolls its contents.</summary>
     [ObservableProperty]
     private byte _lootType;
 
-    /// <summary>pos9 — tipo de arma (ou peça de armadura, quando <see cref="IsWeapon"/> é falso).</summary>
+    /// <summary>pos9 — weapon type (or armor piece, when <see cref="IsWeapon"/> is false).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MaterialFlag))]
     private WeaponType _weaponType;
 
-    /// <summary>pos12 — 0x01 = arma, 0x00 = armadura. Afeta como o material é codificado (ver <see cref="MaterialFlag"/>).</summary>
+    /// <summary>pos12 — 0x01 = weapon, 0x00 = armor. Affects how material is encoded (see <see cref="MaterialFlag"/>).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MaterialFlag))]
     private bool _isWeapon;
 
-    /// <summary>pos15-16 (LE16) — condição/durabilidade atual.</summary>
+    /// <summary>pos15-16 (LE16) — current condition/durability.</summary>
     [ObservableProperty]
     private ushort _conditionCurrent;
 
-    /// <summary>pos17-18 (LE16) — condição/durabilidade máxima.</summary>
+    /// <summary>pos17-18 (LE16) — maximum condition/durability.</summary>
     [ObservableProperty]
     private ushort _conditionMax;
 
-    /// <summary>pos19-20 (LE16) — valor em ouro do item.</summary>
+    /// <summary>pos19-20 (LE16) — item value in gold.</summary>
     [ObservableProperty]
     private ushort _value;
 
-    /// <summary>pos25 — índice do material. Iron não tem prefixo de nome.</summary>
+    /// <summary>pos25 — material index. Iron has no name prefix.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(MaterialFlag))]
     private MaterialType _material;
 
     /// <summary>
-    /// pos24, calculado a partir de <see cref="Material"/> e <see cref="IsWeapon"/>.
-    /// "Regra de ouro do material" (§4.1): para exibir prefixo de material, pos24
-    /// precisa ser 0xFF *e* pos25 = índice do material; mudar só pos25 não funciona.
-    /// Iron não usa essa regra — não tem prefixo, então pos24 fica 0x00.
+    /// pos24, computed from <see cref="Material"/> and <see cref="IsWeapon"/>.
+    /// "Material golden rule" (§4.1): to show a material prefix, pos24 must be
+    /// 0xFF *and* pos25 must hold the material index; changing pos25 alone does
+    /// not work. Iron is exempt — no prefix, so pos24 stays 0x00.
     /// </summary>
     public byte MaterialFlag => Material is MaterialType.Iron or MaterialType.IronWeaponSentinel
         ? (byte)0x00
         : (byte)0xFF;
 
     /// <summary>
-    /// Lê um registro de 28 bytes a partir de um buffer (ex.: o arquivo
-    /// <c>SAVEENGN.NN</c> carregado em memória).
+    /// Reads a 28-byte record from a buffer (e.g. the <c>SAVEENGN.NN</c> file
+    /// loaded into memory).
     /// </summary>
-    /// <param name="source">Buffer contendo ao menos 28 bytes a partir do início do registro.</param>
-    /// <param name="fileOffset">Offset absoluto deste registro dentro do arquivo de save.</param>
+    /// <param name="source">Buffer containing at least 28 bytes starting at the record.</param>
+    /// <param name="fileOffset">Absolute offset of this record within the save file.</param>
     public static GroundItemRecord Read(ReadOnlySpan<byte> source, int fileOffset)
     {
         if (source.Length < RecordSizeBytes)
         {
             throw new ArgumentException(
-                $"Registro de item no chão precisa de {RecordSizeBytes} bytes, recebeu {source.Length}.",
+                $"Ground item record needs {RecordSizeBytes} bytes, got {source.Length}.",
                 nameof(source));
         }
 
@@ -118,9 +118,9 @@ public sealed partial class GroundItemRecord : ObservableObject
         record.WeaponType = (WeaponType)record._raw[OffsetWeaponType];
         record.IsWeapon = record._raw[OffsetWeaponArmorFlag] == 0x01;
 
-        // ConditionMax precisa ser atribuída antes de ConditionCurrent: o hook
-        // OnConditionCurrentChanged limita o valor atual ao máximo já conhecido
-        // (ARCHITECTURE.md #2), e na ordem inversa o clamp usaria um máximo de 0.
+        // ConditionMax must be assigned before ConditionCurrent: the
+        // OnConditionCurrentChanged hook clamps the current value to the already-known
+        // max (ARCHITECTURE.md #2), and in the reverse order the clamp would use a max of 0.
         record.ConditionMax = ReadUInt16LittleEndian(record._raw, OffsetConditionMax);
         record.ConditionCurrent = ReadUInt16LittleEndian(record._raw, OffsetConditionCurrent);
 
@@ -131,8 +131,8 @@ public sealed partial class GroundItemRecord : ObservableObject
     }
 
     /// <summary>
-    /// Lê um registro a partir da posição atual de um <see cref="BinaryReader"/>,
-    /// avançando exatamente 28 bytes no stream.
+    /// Reads a record from the current position of a <see cref="BinaryReader"/>,
+    /// advancing exactly 28 bytes in the stream.
     /// </summary>
     public static GroundItemRecord Read(BinaryReader reader, int fileOffset)
     {
@@ -141,13 +141,13 @@ public sealed partial class GroundItemRecord : ObservableObject
     }
 
     /// <summary>
-    /// Serializa o registro de volta para 28 bytes, prontos para escrita in-place
-    /// em <see cref="FileOffset"/>. Parte de uma cópia dos bytes originais para
-    /// preservar campos ainda não mapeados pela engenharia reversa.
+    /// Serializes the record back into 28 bytes, ready for an in-place write at
+    /// <see cref="FileOffset"/>. Starts from a copy of the original bytes to
+    /// preserve fields not yet mapped by reverse engineering.
     /// </summary>
     public byte[] ToBytes()
     {
-        // ARCHITECTURE.md #2: condição atual nunca pode exceder a condição máxima.
+        // ARCHITECTURE.md #2: current condition can never exceed max condition.
         var clampedCurrent = Math.Min(ConditionCurrent, ConditionMax);
 
         var buffer = (byte[])_raw.Clone();
@@ -162,8 +162,8 @@ public sealed partial class GroundItemRecord : ObservableObject
         WriteUInt16LittleEndian(buffer, OffsetValue, Value);
         buffer[OffsetMaterialFlag] = MaterialFlag;
 
-        // Iron de arma usa o sentinela 0xFF em pos25 em vez de 0x00 (§4.1) — só armas;
-        // armadura Iron mantém pos25 = 0x00.
+        // Iron weapons use the 0xFF sentinel at pos25 instead of 0x00 (§4.1) — weapons
+        // only; Iron armor keeps pos25 = 0x00.
         buffer[OffsetMaterialIndex] = Material == MaterialType.Iron && IsWeapon
             ? (byte)MaterialType.IronWeaponSentinel
             : (byte)Material;
@@ -172,8 +172,8 @@ public sealed partial class GroundItemRecord : ObservableObject
     }
 
     /// <summary>
-    /// Garante a regra de negócio "condição atual nunca excede a máxima"
-    /// (ARCHITECTURE.md #2) já na origem, assim que o usuário digita um novo valor.
+    /// Enforces the "current condition never exceeds max" business rule
+    /// (ARCHITECTURE.md #2) at the source, as soon as the user types a new value.
     /// </summary>
     partial void OnConditionCurrentChanged(ushort value)
     {
@@ -183,7 +183,7 @@ public sealed partial class GroundItemRecord : ObservableObject
         }
     }
 
-    /// <summary>Se a condição máxima cair abaixo da atual, a atual acompanha (mesma regra do ARCHITECTURE.md #2).</summary>
+    /// <summary>If max condition drops below current, current follows (same rule as ARCHITECTURE.md #2).</summary>
     partial void OnConditionMaxChanged(ushort value)
     {
         if (ConditionCurrent > value)

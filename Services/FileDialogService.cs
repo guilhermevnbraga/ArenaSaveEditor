@@ -2,15 +2,15 @@ using Microsoft.Win32;
 
 namespace ArenaSaveEditor.Services;
 
-/// <summary>Implementação real de <see cref="IFileDialogService"/> sobre o <see cref="OpenFileDialog"/> do WPF.</summary>
+/// <summary>Real implementation of <see cref="IFileDialogService"/> over WPF's <see cref="OpenFileDialog"/>.</summary>
 public sealed class FileDialogService : IFileDialogService
 {
     public string? ShowOpenSaveFileDialog()
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Selecionar SAVEENGN.NN",
-            Filter = "Save do Arena (SAVEENGN.*)|SAVEENGN.*|Todos os arquivos (*.*)|*.*",
+            Title = "Select SAVEENGN.NN",
+            Filter = "Arena Save (SAVEENGN.*)|SAVEENGN.*|All Files (*.*)|*.*",
             CheckFileExists = true,
         };
 

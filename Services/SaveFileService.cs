@@ -3,9 +3,9 @@ using System.IO;
 namespace ArenaSaveEditor.Services;
 
 /// <summary>
-/// Implementação concreta de <see cref="ISaveFileService"/> sobre o sistema de
-/// arquivos. Concentra as duas regras de segurança não-negociáveis do
-/// ARCHITECTURE.md (§4): backup automático e integridade de tamanho.
+/// Concrete implementation of <see cref="ISaveFileService"/> over the file system.
+/// Enforces the two non-negotiable safety rules from ARCHITECTURE.md (§4):
+/// automatic backup and size integrity.
 /// </summary>
 public sealed class SaveFileService : ISaveFileService
 {
@@ -15,24 +15,23 @@ public sealed class SaveFileService : ISaveFileService
     {
         if (!File.Exists(path))
         {
-            throw new FileNotFoundException("Arquivo de save não encontrado.", path);
+            throw new FileNotFoundException("Save file not found.", path);
         }
 
         var originalLength = new FileInfo(path).Length;
 
-        // ARCHITECTURE.md #3: a operação de salvamento é sempre in-place — o
-        // arquivo nunca pode crescer ou encolher. Falha alto e cedo, antes de
-        // tocar no disco, em vez de gravar um save corrompido.
+        // ARCHITECTURE.md #3: saving is always in-place — the file can never
+        // grow or shrink. Fail fast, before touching disk, instead of writing
+        // a corrupted save.
         if (data.Length != originalLength)
         {
             throw new InvalidOperationException(
-                $"Tamanho do arquivo mudaria de {originalLength} para {data.Length} bytes. " +
-                "O SAVEENGN.NN deve manter exatamente o mesmo tamanho do original (ARCHITECTURE.md #3).");
+                $"File size would change from {originalLength} to {data.Length} bytes. " +
+                "SAVEENGN.NN must keep exactly the same size as the original (ARCHITECTURE.md #3).");
         }
 
-        // ARCHITECTURE.md #1: backup obrigatório, com timestamp, antes de qualquer
-        // escrita destrutiva. overwrite:false garante que nunca pisamos num backup
-        // anterior por engano.
+        // ARCHITECTURE.md #1: mandatory timestamped backup before any destructive
+        // write. overwrite:false guarantees we never clobber a prior backup by mistake.
         var backupPath = $"{path}.{DateTime.Now:yyyyMMdd_HHmmss}.bak";
         File.Copy(path, backupPath, overwrite: false);
 

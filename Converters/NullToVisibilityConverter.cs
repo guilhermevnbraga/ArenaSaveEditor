@@ -5,9 +5,9 @@ using System.Windows.Data;
 namespace ArenaSaveEditor.Converters;
 
 /// <summary>
-/// Converte qualquer referência para <see cref="Visibility"/>: não-nula vira
-/// <see cref="Visibility.Visible"/>, nula vira <see cref="Visibility.Collapsed"/>.
-/// Passe <c>ConverterParameter=Invert</c> para inverter (útil no estado "nada selecionado").
+/// Converts any reference to <see cref="Visibility"/>: non-null becomes
+/// <see cref="Visibility.Visible"/>, null becomes <see cref="Visibility.Collapsed"/>.
+/// Pass <c>ConverterParameter=Invert</c> to invert (useful for the "nothing selected" state).
 /// </summary>
 public sealed class NullToVisibilityConverter : IValueConverter
 {
