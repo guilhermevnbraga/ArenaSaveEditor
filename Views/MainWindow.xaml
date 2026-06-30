@@ -13,23 +13,29 @@
 
     <Window.Resources>
 
-        <!-- ===================== Paleta de cores ===================== -->
+        <!-- ===================== Color palette ===================== -->
         <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FF1E1F22"/>
         <SolidColorBrush x:Key="PanelBackgroundBrush" Color="#FF2B2D31"/>
         <SolidColorBrush x:Key="PanelAltBackgroundBrush" Color="#FF24262A"/>
         <SolidColorBrush x:Key="BorderBrush" Color="#FF3A3D41"/>
         <SolidColorBrush x:Key="AccentBrush" Color="#FF5B9BD5"/>
         <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF74AEE0"/>
+        <SolidColorBrush x:Key="AccentMutedBrush" Color="#FF3F5A73"/>
         <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFE6E6E6"/>
         <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FFA0A2A6"/>
+        <SolidColorBrush x:Key="TabDisabledTextBrush" Color="#FF6E7177"/>
         <SolidColorBrush x:Key="PendingChangesBrush" Color="#FFE0A030"/>
         <SolidColorBrush x:Key="UpToDateBrush" Color="#FF7C7F85"/>
         <SolidColorBrush x:Key="SelectionBrush" Color="#FF3A4654"/>
+        <SolidColorBrush x:Key="ScrollTrackBrush" Color="#1AFFFFFF"/>
+        <SolidColorBrush x:Key="ScrollThumbBrush" Color="#FF55585E"/>
+        <SolidColorBrush x:Key="ScrollThumbHoverBrush" Color="#FF6C6F76"/>
 
-        <!-- ===================== Conversores ===================== -->
+        <!-- ===================== Converters ===================== -->
         <converters:NullToVisibilityConverter x:Key="NullToVisibilityConverter"/>
+        <converters:GroundItemDisplayNameConverter x:Key="GroundItemDisplayNameConverter"/>
 
-        <!-- ===================== Fontes de dados dos ComboBox (enums) ===================== -->
+        <!-- ===================== ComboBox data sources (enums) ===================== -->
         <ObjectDataProvider x:Key="WeaponTypeValues" MethodName="GetValues" ObjectType="{x:Type sys:Enum}">
             <ObjectDataProvider.MethodParameters>
                 <x:Type TypeName="models:WeaponType"/>
@@ -42,7 +48,92 @@
             </ObjectDataProvider.MethodParameters>
         </ObjectDataProvider>
 
-        <!-- ===================== Estilos base ===================== -->
+        <!-- ===================== Scrollbar dark mode ===================== -->
+        <!--
+            Without this, WPF uses the native Windows ScrollBar (white track/thumb)
+            even inside a dark theme — thin, transparent, with a rounded thumb in
+            medium gray to match the rest of the UI.
+        -->
+        <Style x:Key="ScrollBarThumbStyle" TargetType="Thumb">
+            <Setter Property="Background" Value="{StaticResource ScrollThumbBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="3" Margin="2"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource ScrollThumbHoverBrush}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ScrollBarRepeatButtonStyle" TargetType="RepeatButton">
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Rectangle Fill="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="ScrollBar">
+            <Setter Property="Background" Value="{StaticResource ScrollTrackBrush}"/>
+            <Setter Property="Width" Value="10"/>
+            <Setter Property="MinWidth" Value="10"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="{TemplateBinding Background}">
+                            <Track Name="PART_Track" IsDirectionReversed="True">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ScrollBarRepeatButtonStyle}" Command="ScrollBar.PageUpCommand"/>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Style="{StaticResource ScrollBarRepeatButtonStyle}" Command="ScrollBar.PageDownCommand"/>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Style="{StaticResource ScrollBarThumbStyle}" Width="8"/>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Horizontal">
+                    <Setter Property="Width" Value="Auto"/>
+                    <Setter Property="Height" Value="10"/>
+                    <Setter Property="MinHeight" Value="10"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Grid Background="{TemplateBinding Background}">
+                                    <Track Name="PART_Track" IsDirectionReversed="False">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Style="{StaticResource ScrollBarRepeatButtonStyle}" Command="ScrollBar.PageLeftCommand"/>
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Style="{StaticResource ScrollBarRepeatButtonStyle}" Command="ScrollBar.PageRightCommand"/>
+                                        </Track.IncreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb Style="{StaticResource ScrollBarThumbStyle}" Height="8"/>
+                                        </Track.Thumb>
+                                    </Track>
+                                </Grid>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- ===================== Base styles ===================== -->
 
         <Style x:Key="PanelStyle" TargetType="Border">
             <Setter Property="Background" Value="{StaticResource PanelBackgroundBrush}"/>
@@ -72,6 +163,7 @@
         <Style TargetType="Button">
             <Setter Property="Background" Value="{StaticResource AccentBrush}"/>
             <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="14,8"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -80,6 +172,8 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
                                 CornerRadius="4"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -98,21 +192,30 @@
             </Style.Triggers>
         </Style>
 
+        <!-- Secondary button ("Save Changes"): needs its own border so it doesn't
+             blend into the panel background — slightly lighter background and a
+             subtle BorderBrush tinted with the accent color. -->
         <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="{StaticResource PanelAltBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentMutedBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="{StaticResource BorderBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
 
         <!--
-            ComboBox precisa de ControlTemplate completo: sem isso, o "chrome" nativo do
-            tema do Windows desenha a caixa fechada e o popup da lista com cores do sistema,
-            ignorando nossos Setters de Background/Foreground — foi exatamente o contraste
-            ilegível (texto escuro sobre fundo escuro) visto no popup de WeaponType/MaterialType.
+            ComboBox needs a full ControlTemplate: without it, the native Windows theme
+            chrome draws the closed box and the dropdown popup with system colors,
+            ignoring our Background/Foreground Setters — this is exactly the illegible
+            contrast (dark text on dark background) seen in the WeaponType/MaterialType popup.
         -->
         <Style x:Key="ComboBoxItemStyle" TargetType="ComboBoxItem">
             <Setter Property="Padding" Value="10,8"/>
@@ -271,8 +374,10 @@
                             <Trigger Property="IsSelected" Value="False">
                                 <Setter TargetName="Border" Property="BorderThickness" Value="0"/>
                             </Trigger>
+                            <!-- Lighter gray than the original BorderBrush: disabled tabs
+                                 (CHARACTER, INVENTORY) stay readable, but clearly inactive. -->
                             <Trigger Property="IsEnabled" Value="False">
-                                <Setter Property="Foreground" Value="{StaticResource BorderBrush}"/>
+                                <Setter Property="Foreground" Value="{StaticResource TabDisabledTextBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -283,20 +388,6 @@
         <Style TargetType="TabControl">
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
-        </Style>
-
-        <!-- Linha resumo na lista master, escondida quando o material é "Iron" (sem prefixo de nome) -->
-        <Style x:Key="MaterialTagStyle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="{StaticResource AccentBrush}"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Style.Triggers>
-                <DataTrigger Binding="{Binding Material}" Value="{x:Static models:MaterialType.Iron}">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                </DataTrigger>
-                <DataTrigger Binding="{Binding Material}" Value="{x:Static models:MaterialType.IronWeaponSentinel}">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                </DataTrigger>
-            </Style.Triggers>
         </Style>
 
         <Style x:Key="GroundItemListBoxItemStyle" TargetType="ListBoxItem">
@@ -327,11 +418,20 @@
             </Setter>
         </Style>
 
+        <!-- Read-only info row in the edit form (e.g. gold value). -->
+        <Style x:Key="ReadOnlyInfoBoxStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource PanelAltBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="12,10"/>
+        </Style>
+
     </Window.Resources>
 
     <DockPanel Background="{StaticResource WindowBackgroundBrush}">
 
-        <!-- ===================== Barra de ferramentas ===================== -->
+        <!-- ===================== Toolbar ===================== -->
         <Border DockPanel.Dock="Top"
                 Background="{StaticResource PanelBackgroundBrush}"
                 BorderBrush="{StaticResource BorderBrush}"
@@ -339,10 +439,10 @@
                 Padding="16,12">
             <Grid>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-                    <Button Content="Abrir Save (SAVEENGN.NN)"
+                    <Button Content="Open Save (SAVEENGN.NN)"
                             Command="{Binding OpenFileCommand}"
                             Margin="0,0,8,0"/>
-                    <Button Content="Salvar Alterações"
+                    <Button Content="Save Changes"
                             Command="{Binding SaveFileCommand}"
                             Style="{StaticResource SecondaryButtonStyle}"/>
                 </StackPanel>
@@ -356,11 +456,11 @@
                     <TextBlock VerticalAlignment="Center" FontWeight="SemiBold">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
-                                <Setter Property="Text" Value="● Tudo salvo"/>
+                                <Setter Property="Text" Value="● All saved"/>
                                 <Setter Property="Foreground" Value="{StaticResource UpToDateBrush}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding HasPendingChanges}" Value="True">
-                                        <Setter Property="Text" Value="● Alterações não salvas"/>
+                                        <Setter Property="Text" Value="● Unsaved changes"/>
                                         <Setter Property="Foreground" Value="{StaticResource PendingChangesBrush}"/>
                                     </DataTrigger>
                                 </Style.Triggers>
@@ -371,10 +471,10 @@
             </Grid>
         </Border>
 
-        <!-- ===================== Conteúdo principal ===================== -->
+        <!-- ===================== Main content ===================== -->
         <TabControl Margin="16">
 
-            <TabItem Header="ITENS NO CHÃO">
+            <TabItem Header="GROUND ITEMS">
                 <Grid Margin="0,16,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="300"/>
@@ -382,12 +482,12 @@
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!-- ============ Master: lista de itens ============ -->
+                    <!-- ============ Master: item list ============ -->
                     <Border Grid.Column="0" Style="{StaticResource PanelStyle}">
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Top"
                                        Style="{StaticResource SectionHeaderStyle}">
-                                <Run Text="Itens encontrados"/>
+                                <Run Text="Items found"/>
                                 <Run Text="("/>
                                 <Run Text="{Binding GroundItems.Count, Mode=OneWay}"/>
                                 <Run Text=")"/>
@@ -402,17 +502,25 @@
                                 <ListBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel>
-                                            <StackPanel Orientation="Horizontal">
-                                                <TextBlock Text="{Binding Material}"
-                                                           Style="{StaticResource MaterialTagStyle}"
-                                                           Margin="0,0,4,0"/>
-                                                <TextBlock Text="{Binding WeaponType}"
-                                                           Foreground="{StaticResource TextPrimaryBrush}"/>
-                                            </StackPanel>
+                                            <!-- Name highlighted, with fallback when WeaponType isn't mapped
+                                                 (Iron/unknown weapons used to show up with no text). -->
+                                            <TextBlock FontSize="14"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       TextTrimming="CharacterEllipsis">
+                                                <TextBlock.Text>
+                                                    <MultiBinding Converter="{StaticResource GroundItemDisplayNameConverter}">
+                                                        <Binding Path="Material"/>
+                                                        <Binding Path="WeaponType"/>
+                                                    </MultiBinding>
+                                                </TextBlock.Text>
+                                            </TextBlock>
+
+                                            <!-- Condition/Gold: secondary hierarchy — smaller font, muted color. -->
                                             <TextBlock Foreground="{StaticResource TextSecondaryBrush}"
                                                        FontSize="11"
-                                                       Margin="0,2,0,0">
-                                                <Run Text="Condição"/>
+                                                       Margin="0,3,0,0">
+                                                <Run Text="Condition"/>
                                                 <Run Text="{Binding ConditionCurrent, Mode=OneWay}"/>
                                                 <Run Text="/"/>
                                                 <Run Text="{Binding ConditionMax, Mode=OneWay}"/>
@@ -427,68 +535,93 @@
                         </DockPanel>
                     </Border>
 
-                    <!-- ============ Detail: formulário de edição ============ -->
+                    <!-- ============ Detail: edit form ============ -->
                     <Border Grid.Column="2" Style="{StaticResource PanelStyle}">
                         <Grid>
 
-                            <TextBlock Text="Selecione um item na lista à esquerda para editar."
+                            <TextBlock Text="Select an item from the list on the left to edit it."
                                        Foreground="{StaticResource TextSecondaryBrush}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
                                        Visibility="{Binding SelectedItem, Converter={StaticResource NullToVisibilityConverter}, ConverterParameter=Invert}"/>
 
+                            <!-- The form is only visible/enabled with an item selected
+                                 (HasSelectedItem already exists on the ViewModel; here it controls IsEnabled
+                                 while NullToVisibilityConverter controls Visibility). -->
                             <ScrollViewer Visibility="{Binding SelectedItem, Converter={StaticResource NullToVisibilityConverter}}"
+                                          IsEnabled="{Binding HasSelectedItem}"
                                           VerticalScrollBarVisibility="Auto">
-                                <StackPanel DataContext="{Binding SelectedItem}" MaxWidth="420">
+                                <StackPanel DataContext="{Binding SelectedItem}" MaxWidth="440">
 
-                                    <TextBlock Text="Detalhes do item" Style="{StaticResource SectionHeaderStyle}"/>
+                                    <!-- Header: item name highlighted -->
+                                    <TextBlock FontSize="20"
+                                               FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               Margin="0,0,0,20"
+                                               TextTrimming="CharacterEllipsis">
+                                        <TextBlock.Text>
+                                            <MultiBinding Converter="{StaticResource GroundItemDisplayNameConverter}">
+                                                <Binding Path="Material"/>
+                                                <Binding Path="WeaponType"/>
+                                            </MultiBinding>
+                                        </TextBlock.Text>
+                                    </TextBlock>
 
-                                    <StackPanel Style="{StaticResource FieldGroupStyle}">
-                                        <TextBlock Text="Tipo de Arma" Style="{StaticResource FieldLabelStyle}"/>
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource WeaponTypeValues}}"
-                                                  SelectedItem="{Binding WeaponType}"/>
-                                    </StackPanel>
+                                    <Grid Margin="0,0,0,18">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="16"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Weapon Type" Style="{StaticResource FieldLabelStyle}"/>
+                                            <ComboBox ItemsSource="{Binding Source={StaticResource WeaponTypeValues}}"
+                                                      SelectedItem="{Binding WeaponType}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Material" Style="{StaticResource FieldLabelStyle}"/>
+                                            <ComboBox ItemsSource="{Binding Source={StaticResource MaterialTypeValues}}"
+                                                      SelectedItem="{Binding Material}"/>
+                                        </StackPanel>
+                                    </Grid>
 
-                                    <StackPanel Style="{StaticResource FieldGroupStyle}">
-                                        <TextBlock Text="Material" Style="{StaticResource FieldLabelStyle}"/>
-                                        <ComboBox ItemsSource="{Binding Source={StaticResource MaterialTypeValues}}"
-                                                  SelectedItem="{Binding Material}"/>
-                                    </StackPanel>
+                                    <Grid Margin="0,0,0,18">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="16"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Current Condition" Style="{StaticResource FieldLabelStyle}"/>
+                                            <TextBox Text="{Binding ConditionCurrent, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Max Condition" Style="{StaticResource FieldLabelStyle}"/>
+                                            <TextBox Text="{Binding ConditionMax, UpdateSourceTrigger=PropertyChanged}"/>
+                                        </StackPanel>
+                                    </Grid>
 
-                                    <StackPanel Style="{StaticResource FieldGroupStyle}">
-                                        <TextBlock Style="{StaticResource FieldLabelStyle}">
-                                            <Run Text="Condição Atual"/>
-                                            <Run Text="(não pode exceder a máxima)" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                        </TextBlock>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="70"/>
-                                                <ColumnDefinition Width="12"/>
-                                                <ColumnDefinition Width="*"/>
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox Grid.Column="0"
-                                                     Text="{Binding ConditionCurrent, UpdateSourceTrigger=PropertyChanged}"/>
-                                            <Slider Grid.Column="2"
-                                                    Minimum="0"
-                                                    Maximum="{Binding ConditionMax, Mode=OneWay}"
-                                                    Value="{Binding ConditionCurrent}"/>
-                                        </Grid>
-                                    </StackPanel>
+                                    <!-- Read-only info: item's original value, highlighted inside a card. -->
+                                    <Border Style="{StaticResource ReadOnlyInfoBoxStyle}" Margin="0,0,0,4">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="Value (Gold)"
+                                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                                       FontSize="12"
+                                                       VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding Value, Mode=OneWay}"
+                                                       Foreground="{StaticResource TextPrimaryBrush}"
+                                                       FontWeight="SemiBold"
+                                                       Margin="8,0,0,0"
+                                                       VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
 
-                                    <StackPanel Style="{StaticResource FieldGroupStyle}">
-                                        <TextBlock Text="Condição Máxima" Style="{StaticResource FieldLabelStyle}"/>
-                                        <TextBox Text="{Binding ConditionMax, UpdateSourceTrigger=PropertyChanged}"/>
-                                    </StackPanel>
-
-                                    <StackPanel Style="{StaticResource FieldGroupStyle}">
-                                        <TextBlock Text="Valor (Ouro)" Style="{StaticResource FieldLabelStyle}"/>
-                                        <TextBox Text="{Binding Value, Mode=OneWay}" IsReadOnly="True"/>
-                                    </StackPanel>
-
-                                    <StackPanel Style="{StaticResource FieldGroupStyle}">
-                                        <TextBlock Text="Posição no Arquivo (Offset)" Style="{StaticResource FieldLabelStyle}"/>
-                                        <TextBox Text="{Binding FileOffset, Mode=OneWay, StringFormat='0x{0:X4}'}" IsReadOnly="True"/>
-                                    </StackPanel>
+                                    <TextBlock Margin="0,16,0,0"
+                                               FontSize="10"
+                                               Foreground="{StaticResource TextSecondaryBrush}">
+                                        <Run Text="File offset: "/>
+                                        <Run Text="{Binding FileOffset, Mode=OneWay, StringFormat='0x{0:X4}'}"/>
+                                    </TextBlock>
 
                                 </StackPanel>
                             </ScrollViewer>
@@ -498,8 +631,8 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="PERSONAGEM" IsEnabled="False"/>
-            <TabItem Header="INVENTÁRIO" IsEnabled="False"/>
+            <TabItem Header="CHARACTER" IsEnabled="False"/>
+            <TabItem Header="INVENTORY" IsEnabled="False"/>
 
         </TabControl>
     </DockPanel>
