@@ -634,6 +634,81 @@
             <TabItem Header="CHARACTER" IsEnabled="False"/>
             <TabItem Header="INVENTORY" IsEnabled="False"/>
 
+            <!-- ============ DUNGEON MAP tab ============ -->
+            <TabItem Header="DUNGEON MAP">
+                <Grid Margin="0,16,0,0">
+                    <Border Style="{StaticResource PanelStyle}"
+                            MaxWidth="560"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Top">
+                        <StackPanel>
+
+                            <TextBlock Text="Dungeon Map — Reveal Current Floor"
+                                       Style="{StaticResource SectionHeaderStyle}"/>
+
+                            <TextBlock TextWrapping="Wrap"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       Margin="0,0,0,20">
+                                Open the <Run FontWeight="SemiBold">AUTOMAP.NN</Run> file (same number as your SAVEENGN.NN) — this is the fog-of-war file, separate from SAVEGAME.NN.
+                                Click <Run FontWeight="SemiBold">Reveal All Map</Run> to mark every dungeon block as fully visible, then save to apply.
+                            </TextBlock>
+
+                            <!-- File path row -->
+                            <StackPanel Orientation="Horizontal"
+                                        Margin="0,0,0,12"
+                                        Visibility="{Binding MapFilePath, Converter={StaticResource NullToVisibilityConverter}}">
+                                <TextBlock Text="File: "
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding MapFilePath}"
+                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+
+                            <!-- Action buttons -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                <Button Content="Open AUTOMAP.NN"
+                                        Command="{Binding OpenMapFileCommand}"
+                                        Margin="0,0,8,0"/>
+                                <Button Content="Reveal All Map"
+                                        Command="{Binding RevealCurrentFloorMapCommand}"
+                                        Margin="0,0,8,0"/>
+                                <Button Content="Save Map File"
+                                        Command="{Binding SaveMapFileCommand}"
+                                        Style="{StaticResource SecondaryButtonStyle}"/>
+                            </StackPanel>
+
+                            <!-- Unsaved-changes indicator -->
+                            <TextBlock Foreground="{StaticResource PendingChangesBrush}"
+                                       FontWeight="SemiBold"
+                                       Margin="0,0,0,8"
+                                       Text="● Unsaved map changes">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding HasMapPendingChanges}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <!-- Status message card -->
+                            <Border Style="{StaticResource ReadOnlyInfoBoxStyle}"
+                                    Visibility="{Binding MapStatusMessage, Converter={StaticResource NullToVisibilityConverter}}">
+                                <TextBlock Text="{Binding MapStatusMessage}"
+                                           Foreground="{StaticResource TextPrimaryBrush}"
+                                           TextWrapping="Wrap"/>
+                            </Border>
+
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
         </TabControl>
     </DockPanel>
 </Window>

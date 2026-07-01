@@ -27,7 +27,7 @@ public sealed class SaveFileService : ISaveFileService
         {
             throw new InvalidOperationException(
                 $"File size would change from {originalLength} to {data.Length} bytes. " +
-                "SAVEENGN.NN must keep exactly the same size as the original (ARCHITECTURE.md #3).");
+                "Arena save files must keep exactly the same byte count as the original.");
         }
 
         // ARCHITECTURE.md #1: mandatory timestamped backup before any destructive

@@ -7,6 +7,9 @@ namespace ArenaSaveEditor.Services;
 /// </summary>
 public interface IFileDialogService
 {
-    /// <summary>Shows the "Open" dialog; returns the chosen path, or <c>null</c> if cancelled.</summary>
+    /// <summary>Shows the "Open SAVEENGN.NN" dialog; returns the chosen path, or <c>null</c> if cancelled.</summary>
     string? ShowOpenSaveFileDialog();
+
+    /// <summary>Shows the "Open AUTOMAP.NN" dialog; returns the chosen path, or <c>null</c> if cancelled.</summary>
+    string? ShowOpenMapFileDialog();
 }

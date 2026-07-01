@@ -8,14 +8,16 @@ using ArenaSaveEditor.Services;
 namespace ArenaSaveEditor.ViewModels;
 
 /// <summary>
-/// Root ViewModel for Phase 1: loads a <c>SAVEENGN.NN</c>, exposes the ground item
-/// array (0x2F3F+) as an observable collection, and writes the file back with the
-/// protections required by ARCHITECTURE.md.
+/// Root ViewModel: handles both <c>SAVEENGN.NN</c> (ground items) and
+/// <c>SAVEGAME.NN</c> (dungeon map reveal).
 /// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly ISaveFileService _saveFileService;
     private readonly IFileDialogService _fileDialogService;
+    private readonly IDungeonMapService _dungeonMapService;
+
+    // ── Ground items ─────────────────────────────────────────────────────────
 
     /// <summary>Ground items read from the current save. Editing an item here marks <see cref="HasPendingChanges"/>.</summary>
     public ObservableCollection<GroundItemRecord> GroundItems { get; } = new();
@@ -36,16 +38,37 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>Used by the View to show/hide the edit panel (the "Ground Items" grid).</summary>
     public bool HasSelectedItem => SelectedItem is not null;
 
-    /// <summary>Production constructor: uses the real file and dialog services.</summary>
-    public MainViewModel() : this(new SaveFileService(), new FileDialogService())
+    // ── Dungeon map ──────────────────────────────────────────────────────────
+
+    private byte[]? _mapBytes;
+
+    [ObservableProperty]
+    private string? _mapFilePath;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RevealCurrentFloorMapCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveMapFileCommand))]
+    private bool _isMapFileLoaded;
+
+    [ObservableProperty]
+    private bool _hasMapPendingChanges;
+
+    [ObservableProperty]
+    private string? _mapStatusMessage;
+
+    // ── Constructors ─────────────────────────────────────────────────────────
+
+    /// <summary>Production constructor: uses the real services.</summary>
+    public MainViewModel() : this(new SaveFileService(), new FileDialogService(), new DungeonMapService())
     {
     }
 
     /// <summary>Constructor for tests/DI: allows injecting fake services.</summary>
-    public MainViewModel(ISaveFileService saveFileService, IFileDialogService fileDialogService)
+    public MainViewModel(ISaveFileService saveFileService, IFileDialogService fileDialogService, IDungeonMapService dungeonMapService)
     {
         _saveFileService = saveFileService;
         _fileDialogService = fileDialogService;
+        _dungeonMapService = dungeonMapService;
     }
 
     /// <summary>
@@ -125,4 +148,66 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OnGroundItemPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
         HasPendingChanges = true;
+
+    // ── Dungeon map commands ─────────────────────────────────────────────────
+
+    [RelayCommand]
+    private void OpenMapFile()
+    {
+        var path = _fileDialogService.ShowOpenMapFileDialog();
+        if (path is not null)
+            LoadMapFile(path);
+    }
+
+    private void LoadMapFile(string path)
+    {
+        _mapBytes = _saveFileService.ReadAllBytes(path);
+        MapFilePath = path;
+        IsMapFileLoaded = true;
+        HasMapPendingChanges = false;
+        MapStatusMessage = null;
+    }
+
+    [RelayCommand(CanExecute = nameof(IsMapFileLoaded))]
+    private void RevealCurrentFloorMap()
+    {
+        if (_mapBytes is null)
+            return;
+
+        byte[] revealed;
+        try
+        {
+            revealed = _dungeonMapService.RevealCurrentFloorMap(_mapBytes);
+        }
+        catch (InvalidOperationException ex)
+        {
+            MapStatusMessage = $"Error: {ex.Message}";
+            return;
+        }
+
+        int changed = 0;
+        for (int i = 0; i < revealed.Length; i++)
+            if (revealed[i] != _mapBytes[i]) changed++;
+
+        if (changed == 0)
+        {
+            MapStatusMessage = "No active dungeon levels were found in this AUTOMAP file (all levelHash values are zero).";
+            return;
+        }
+
+        _mapBytes = revealed;
+        HasMapPendingChanges = true;
+        MapStatusMessage = $"All visited dungeon levels fully revealed ({changed} fog-of-war bytes cleared). Click \"Save Map File\" to write to disk.";
+    }
+
+    [RelayCommand(CanExecute = nameof(IsMapFileLoaded))]
+    private void SaveMapFile()
+    {
+        if (MapFilePath is null || _mapBytes is null)
+            return;
+
+        _saveFileService.WriteAllBytesWithBackup(MapFilePath, _mapBytes);
+        HasMapPendingChanges = false;
+        MapStatusMessage = "Map file saved successfully (timestamped backup created).";
+    }
 }
