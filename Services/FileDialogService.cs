@@ -2,7 +2,6 @@ using Microsoft.Win32;
 
 namespace ArenaSaveEditor.Services;
 
-/// <summary>Real implementation of <see cref="IFileDialogService"/> over WPF's <see cref="OpenFileDialog"/>.</summary>
 public sealed class FileDialogService : IFileDialogService
 {
     public string? ShowOpenSaveFileDialog()
