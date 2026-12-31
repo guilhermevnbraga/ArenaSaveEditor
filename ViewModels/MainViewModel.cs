@@ -7,19 +7,13 @@ using ArenaSaveEditor.Services;
 
 namespace ArenaSaveEditor.ViewModels;
 
-/// <summary>
-/// Root ViewModel: handles both <c>SAVEENGN.NN</c> (ground items) and
-/// <c>SAVEGAME.NN</c> (dungeon map reveal).
-/// </summary>
 public sealed partial class MainViewModel : ObservableObject
 {
     private readonly ISaveFileService _saveFileService;
     private readonly IFileDialogService _fileDialogService;
     private readonly IDungeonMapService _dungeonMapService;
 
-    // ── Ground items ─────────────────────────────────────────────────────────
 
-    /// <summary>Ground items read from the current save. Editing an item here marks <see cref="HasPendingChanges"/>.</summary>
     public ObservableCollection<GroundItemRecord> GroundItems { get; } = new();
 
     [ObservableProperty]
@@ -35,10 +29,8 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSelectedItem))]
     private GroundItemRecord? _selectedItem;
 
-    /// <summary>Used by the View to show/hide the edit panel (the "Ground Items" grid).</summary>
     public bool HasSelectedItem => SelectedItem is not null;
 
-    // ── Dungeon map ──────────────────────────────────────────────────────────
 
     private byte[]? _mapBytes;
 
@@ -56,14 +48,11 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string? _mapStatusMessage;
 
-    // ── Constructors ─────────────────────────────────────────────────────────
 
-    /// <summary>Production constructor: uses the real services.</summary>
     public MainViewModel() : this(new SaveFileService(), new FileDialogService(), new DungeonMapService())
     {
     }
 
-    /// <summary>Constructor for tests/DI: allows injecting fake services.</summary>
     public MainViewModel(ISaveFileService saveFileService, IFileDialogService fileDialogService, IDungeonMapService dungeonMapService)
     {
         _saveFileService = saveFileService;
@@ -71,10 +60,6 @@ public sealed partial class MainViewModel : ObservableObject
         _dungeonMapService = dungeonMapService;
     }
 
-    /// <summary>
-    /// Opens the native file selection dialog and, if the user confirms, loads the
-    /// chosen save.
-    /// </summary>
     [RelayCommand]
     private void OpenFile()
     {
@@ -85,11 +70,6 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>
-    /// Loads the given <c>SAVEENGN.NN</c> and populates <see cref="GroundItems"/>
-    /// starting at <see cref="SaveFileLayout.GroundItemArrayOffset"/>. The array ends
-    /// at the first record with pos0 != 0x01 (empty slot), per §4.
-    /// </summary>
     private void LoadFile(string path)
     {
         var bytes = _saveFileService.ReadAllBytes(path);
@@ -121,12 +101,6 @@ public sealed partial class MainViewModel : ObservableObject
         HasPendingChanges = false;
     }
 
-    /// <summary>
-    /// Writes the ground item array back to the current <see cref="FilePath"/>.
-    /// Re-reads the file from disk (instead of reusing the loaded buffer) so that
-    /// only the 28 bytes of each edited record are touched — the rest of the save
-    /// (volatile block, regions not yet mapped) stays intact.
-    /// </summary>
     [RelayCommand(CanExecute = nameof(IsFileLoaded))]
     private void SaveFile()
     {
@@ -149,7 +123,6 @@ public sealed partial class MainViewModel : ObservableObject
     private void OnGroundItemPropertyChanged(object? sender, PropertyChangedEventArgs e) =>
         HasPendingChanges = true;
 
-    // ── Dungeon map commands ─────────────────────────────────────────────────
 
     [RelayCommand]
     private void OpenMapFile()
