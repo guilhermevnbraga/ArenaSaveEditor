@@ -1,41 +1,44 @@
 # ArenaSaveEditor
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![.NET](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/)
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D6)](https://github.com/)
+<div>
+    <img alt="GitHub commit activity" src="https://img.shields.io/github/commit-activity/t/guilhermevnbraga/ArenaSaveEditor">
+    <img alt="Último commit" src="https://img.shields.io/github/last-commit/guilhermevnbraga/ArenaSaveEditor">
+    <img alt="Tamanho do repositório" src="https://img.shields.io/github/repo-size/guilhermevnbraga/ArenaSaveEditor">
+    <img alt="Github contributors" src="https://img.shields.io/github/contributors/guilhermevnbraga/ArenaSaveEditor">
+    <img alt="GitHub top language" src="https://img.shields.io/github/languages/top/guilhermevnbraga/ArenaSaveEditor">
+    <img alt="License" src="https://img.shields.io/github/license/guilhermevnbraga/ArenaSaveEditor">
+</div>
 
-A free, open-source save editor for **The Elder Scrolls: Arena** (1994), built with
-.NET 8 and WPF. ArenaSaveEditor reads and writes `SAVEENGN.NN` files directly,
-letting you tweak items without touching a hex editor.
+## Sobre
 
-> **Fan project.** Not affiliated with or endorsed by Bethesda Softworks / ZeniMax
-> Media. *The Elder Scrolls: Arena* is a trademark of its respective owner.
+O **ArenaSaveEditor** é um editor de saves para o jogo The Elder Scrolls: Arena (1994), desenvolvido em C# com .NET 8 e WPF. Ele lê e grava os arquivos `SAVEENGN.NN` e `AUTOMAP.NN` diretamente, sem a necessidade de um editor hexadecimal.
 
-## Status
+É um projeto de fã, sem relação com a Bethesda Softworks ou a ZeniMax Media.
 
-🚧 Early development. The first milestone — editing items dropped on the ground —
-is implemented and working. Character stats, inventory, and gold editing are
-planned next (see [Roadmap](#roadmap)).
+## Funcionalidades
 
-## Features
+- **Itens no chão:** abre um `SAVEENGN.NN`, lista os itens encontrados e permite editar tipo de arma, material, condição atual e máxima. O valor em ouro e o offset no arquivo aparecem para consulta.
+- **Mapa da masmorra:** abre um `AUTOMAP.NN` e revela todos os andares já visitados.
+- **Backup automático:** antes de cada gravação é criada uma cópia `.bak` com data e hora.
+- **Gravação no mesmo lugar:** o tamanho do arquivo nunca muda, e os bytes ainda não mapeados são preservados.
+- **Validação:** a condição atual nunca ultrapassa a máxima.
 
-- **Open a `SAVEENGN.NN` save** and list every item record found on the ground.
-- **Edit weapon type, material, current/max condition, and inspect value & file
-  offset** through a normal UI — no manual byte editing required.
-- **Safe by design:**
-  - An automatic timestamped `.bak` backup is created before every write.
-  - Saves are written strictly in-place; the file size never changes.
-  - Edits are validated as you type (e.g. current condition can never exceed
-    the maximum).
+As abas de personagem e inventário ainda estão desabilitadas.
 
-## Getting started
+## Tecnologias Utilizadas
 
-### Prerequisites
+- C# e .NET 8
+- WPF
+- CommunityToolkit.Mvvm
 
-- Windows 10/11
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (or newer)
+## Como Executar o Projeto localmente
 
-### Build & run
+### Pré-requisitos
+
+- Windows 10 ou 11
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+
+### Passos
 
 ```bash
 git clone https://github.com/guilhermevnbraga/ArenaSaveEditor.git
@@ -43,52 +46,19 @@ cd ArenaSaveEditor
 dotnet run
 ```
 
-Or open `ArenaSaveEditor.slnx` in Visual Studio 2022+ and press <kbd>F5</kbd>.
+Também é possível abrir o `ArenaSaveEditor.slnx` no Visual Studio 2022 e executar com F5.
 
-### Usage
+Na aba de itens, clique em **Open Save (SAVEENGN.NN)**, escolha o arquivo, selecione um item, edite os campos e clique em **Save Changes**. Na aba do mapa, abra o `AUTOMAP.NN`, use **Reveal All Map** e depois **Save Map File**.
 
-1. Click **Open Save (SAVEENGN.NN)** and select your save file.
-2. Select an item from the **Ground Items** list to edit it.
-3. Click **Save Changes** to write your changes back. A `.bak` copy of the
-   original file is created automatically alongside it first.
+## Estrutura
 
-## Project structure
+- `Models`: estruturas binárias e enums do formato do save
+- `ViewModels`: estado e lógica de apresentação (MVVM)
+- `Views`: telas em XAML
+- `Services`: leitura e gravação de arquivos, backup e diálogos
+- `Converters`: conversores de valor usados nas telas
 
-```
-ArenaSaveEditor/
-├── Models/        # Binary structures and enums mapped to the save file format
-├── ViewModels/     # Presentation/state logic (MVVM, CommunityToolkit.Mvvm)
-├── Views/          # WPF XAML views
-├── Services/       # File I/O, backups, and native dialogs
-└── Converters/      # WPF value converters used by the views
-```
+## Agradecimentos
 
-The architecture follows a strict MVVM separation: the `Models` layer never
-touches the UI, `ViewModels` never touch the file system or `System.Windows`
-APIs directly (those live in `Services`), and `Views` carry no logic beyond
-`InitializeComponent()`.
-
-## Roadmap
-
-- [x] Ground item array editor (`0x2F3F+`)
-- [ ] Character attributes / level / experience
-- [ ] Gold
-- [ ] Inventory (volatile block)
-- [ ] Spellbook
-
-## Contributing
-
-Issues and pull requests are welcome. If you've reverse-engineered a new save
-offset or item type, opening an issue with your findings is just as valuable
-as code.
-
-## Acknowledgments
-
-- [OpenTESArena](https://github.com/afritz1/OpenTESArena) — open-source
-  reimplementation of the Arena engine, a great reference for data structures.
-- [UESP](https://en.uesp.net/wiki/Arena:Arena) — weapon, armor, and material
-  reference data for *The Elder Scrolls: Arena*.
-
-## License
-
-Released under the [MIT License](LICENSE).
+- [OpenTESArena](https://github.com/afritz1/OpenTESArena), reimplementação open source do motor do Arena
+- [UESP](https://en.uesp.net/wiki/Arena:Arena), dados de armas, armaduras e materiais
